@@ -1,0 +1,109 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #eef2f5;
+  --surface: #ffffff;
+  --surface2: #e3ebf2;
+  --text: #10283f;
+  --dim: #5b7186;
+  --border: #c9d6e2;
+  --accent: #f2620f;
+  --on-accent: #ffffff;
+  --blueprint: #123a5f;
+  --blueprint-deep: #0b2239;
+  --lumber: #d9a05b;
+  --good: #1e7d4f;
+  --bad: #b3261e;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #081a2c;
+    --surface: #0f2a44;
+    --surface2: #16334f;
+    --text: #eaf2f8;
+    --dim: #9db4c8;
+    --border: #274a68;
+    --accent: #ff7a26;
+    --on-accent: #1a0e02;
+    --blueprint: #1b4a75;
+    --blueprint-deep: #061626;
+    --lumber: #e0aa63;
+    --good: #3ecf8e;
+    --bad: #ff8a80;
+  }
+}
+
+body {
+  font-family: var(--font-body);
+}
+
+.font-display { font-family: var(--font-display); }
+.font-mono2 { font-family: var(--font-mono); }
+
+/* Blueprint graph paper */
+.blueprint-grid {
+  background-color: var(--blueprint-deep);
+  background-image:
+    linear-gradient(rgba(140, 190, 235, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140, 190, 235, 0.14) 1px, transparent 1px),
+    linear-gradient(rgba(140, 190, 235, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140, 190, 235, 0.05) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+
+.paper-grid {
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+  opacity: 1;
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.45s ease both; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}

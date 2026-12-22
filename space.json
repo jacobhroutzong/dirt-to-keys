@@ -1,0 +1,8 @@
+{
+  "description": "A learning app that teaches how to build a house from the ground up, phase by phase from foundation to finish, with progress tracking.",
+  "entry": "client/dist/index.html",
+  "name": "Learn to Build a House",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "learn-to-build-a-house"
+}
