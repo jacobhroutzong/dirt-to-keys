@@ -107,3 +107,15 @@ body {
     to { opacity: 1; transform: none; }
   }
 }
+
+/* Let the track names fit on compact phones, including the three-track client. */
+@media (max-width: 374px) {
+  .blueprint-grid [role="group"] button {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 3px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .blueprint-grid [role="group"] button svg { display: none; }
+}

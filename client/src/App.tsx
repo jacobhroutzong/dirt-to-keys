@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+Compass,
 ArrowLeft,
 ArrowRight,
 BookOpen,
@@ -20,6 +21,7 @@ Trophy,
 Wrench,
 } from "lucide-react";
 import { api } from "./api";
+import { MyPath } from "./MyPath";
 import {
 BUDGET_SPLIT,
 GC_CHECKLISTS,
@@ -31,8 +33,13 @@ import heroImg from "./assets/hero.jpg";
 import demoHeroImg from "./assets/rehab-demo.jpg";
 import { REHAB_CHECKLISTS, REHAB_COMPONENTS, REHAB_PHASES } from "./rehab";
 
+// The Space bundle emits image paths relative to the JS module in assets/.
+function assetUrl(src: string) {
+  return new URL(src, import.meta.url).href;
+}
+
 type Tab = "roadmap" | "playbook" | "library";
-type Track = "new" | "rehab";
+type Track = "new" | "rehab" | "path";
 type Items = Record<string, string>;
 
 function lessonDone(items: Items, id: string) {
@@ -58,7 +65,7 @@ export function App() {
 
   const [tab, setTab] = useState<Tab>("roadmap");
   const [trackChoice, setTrackChoice] = useState<Track | null>(null);
-  const track: Track = trackChoice ?? (items["ui:track"] === "rehab" ? "rehab" : "new");
+  const track: Track = trackChoice ?? (items["ui:track"] === "rehab" ? "rehab" : items["ui:track"] === "path" ? "path" : "new");
   const phases = track === "rehab" ? REHAB_PHASES : PHASES;
   const [openPhaseId, setOpenPhaseId] = useState<string | null>(null);
   const [openLessonId, setOpenLessonId] = useState<string | null>(null);
@@ -135,12 +142,13 @@ export function App() {
           <div
             className="flex rounded-2xl bg-white/10 p-1 ring-1 ring-white/20"
             role="group"
-            aria-label="Choose track: new construction or rehab"
+            aria-label="Choose track: new construction, rehab, or my path"
           >
             {(
               [
-                { id: "new", label: "New Construction", icon: HardHat },
+                { id: "new", label: "New Build", icon: HardHat },
                 { id: "rehab", label: "Rehab", icon: Hammer },
+                { id: "path", label: "My Path", icon: Compass },
               ] as const
             ).map((t) => (
               <button
@@ -160,19 +168,19 @@ export function App() {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
           <div className="font-mono2 text-sm font-semibold tracking-widest">
             DIRT <span className="text-[var(--accent)]">→</span> KEYS
-            <span className="ml-2 text-xs font-medium tracking-normal text-sky-300">
-              {track === "rehab" ? "rehab track" : "new-build track"}
+            <span className="ml-2 hidden text-xs font-medium tracking-normal text-sky-300 min-[560px]:inline">
+              {track === "rehab" ? "rehab track" : track === "path" ? "personal guide" : "new-build track"}
             </span>
           </div>
           <div className="font-mono2 text-xs text-sky-200">
-            {pct}% · {lessonsDone}/{totalLessons} lessons
+            {track === "path" ? "guide" : `${pct}% · ${lessonsDone}/${totalLessons} lessons`}
           </div>
         </div>
         <nav aria-label="Main" className="mx-auto flex max-w-5xl gap-1 px-3 pb-2">
           {(
             [
-              { id: "roadmap", label: track === "rehab" ? "Rehab Roadmap" : "Build Roadmap", icon: MapIcon },
-              { id: "playbook", label: track === "rehab" ? "Estimator" : "GC Playbook", icon: track === "rehab" ? Calculator : HardHat },
+              { id: "roadmap", label: track === "rehab" ? "Rehab Roadmap" : track === "path" ? "Personal Guide" : "Build Roadmap", icon: MapIcon },
+              { id: "playbook", label: track === "rehab" ? "Estimator" : track === "path" ? "Sub Roster" : "GC Playbook", icon: track === "rehab" ? Calculator : HardHat },
               { id: "library", label: "S-Tier Library", icon: Library },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
@@ -227,6 +235,22 @@ export function App() {
           set={set}
           clear={clear}
           toggle={toggle}
+        />
+      ) : track === "path" && tab !== "library" ? (
+        <MyPath
+          key={tab}
+          items={items}
+          set={set}
+          toggle={toggle}
+          anchor={tab === "playbook" ? "mp-roster" : undefined}
+          onJump={(course: "new" | "rehab", phaseId: string) => {
+            switchTrack(course);
+            goPhase(phaseId);
+          }}
+          onEstimator={() => {
+            switchTrack("rehab");
+            setTab("playbook");
+          }}
         />
       ) : tab === "roadmap" ? (
         <Roadmap
@@ -286,7 +310,7 @@ function Roadmap({
     <main className="mx-auto max-w-5xl pb-8">
       <section className="relative overflow-hidden">
         <img
-          src={rehab ? demoHeroImg : heroImg}
+          src={assetUrl(rehab ? demoHeroImg : heroImg)}
           alt={
             rehab
               ? "Worker gutting a room down to the studs during a renovation"
@@ -372,7 +396,7 @@ function Roadmap({
                   aria-label={`Open ${phase.code} ${phase.title}`}
                 >
                   <span className="relative block">
-                    <img src={phase.img} alt={phase.alt} className="h-40 w-full object-cover" loading="lazy" />
+                    <img src={assetUrl(phase.img)} alt={phase.alt} className="h-40 w-full object-cover" loading="lazy" />
                     <span className="font-mono2 absolute left-3 top-3 rounded-md bg-[#061626]/85 px-2 py-1 text-xs font-semibold tracking-widest text-white">
                       {phase.code}
                     </span>
@@ -450,7 +474,7 @@ function PhaseDetail({
   return (
     <main className="mx-auto max-w-5xl pb-10">
       <div className="relative">
-        <img src={phase.img} alt={phase.alt} className="h-64 w-full object-cover min-[720px]:h-80" />
+        <img src={assetUrl(phase.img)} alt={phase.alt} className="h-64 w-full object-cover min-[720px]:h-80" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#061626]/95 via-[#061626]/55 to-[#061626]/25" />
         <button
           type="button"
@@ -1389,7 +1413,7 @@ function LibraryView({
       </p>
 
       <div className="mt-6 space-y-4">
-        {RESOURCES.filter((r) => !r.track || r.track === track).map((r) => {
+        {RESOURCES.filter((r) => track === "path" || !r.track || r.track === track).map((r) => {
           const status = items[`resource:${r.id}`] ?? "";
           const isSkip = r.kind === "Skip for now";
           return (

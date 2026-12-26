@@ -27,6 +27,10 @@ A full A–Z rehab guide walking every part of a house — roof to termites — 
 
 It also includes a 25-component **Estimator** worksheet: leave / repair / replace verdicts, quantities, unit prices, contingency, and a maximum-allowable-offer deal check.
 
+## My Path
+
+The personal guide includes field checklists, a subcontractor roster, project records and links into both tracks and the estimator. Progress, notes and roster entries stay in this browser under the existing `dirt-to-keys:` storage prefix.
+
 ## Also included
 
 - **GC Playbook** — budget worksheet driven by your numbers, estimating / sub-hiring / contracts / licensing checklists, and a DIY-vs-sub map
@@ -36,8 +40,8 @@ It also includes a 25-component **Estimator** worksheet: leave / repair / replac
 
 In active development. Progress, scores, decisions, and notes save and resume where you left off.
 
-## About this codebase
+## Build the Cloudflare Pages client
 
-This is the source of a [Muse](https://muse.ai) Space (React client in `client/`, server actions in `server/src/actions.ts`, Drizzle migrations in `drizzle/`). It runs on the Muse Spaces runtime — `package.json` references the Space SDK from a local path, so it won't `bun install` standalone outside that runtime without swapping that dependency. The curriculum itself lives in `client/src/curriculum.ts` (new construction) and `client/src/rehab.ts` (rehab).
+Use Node 24. In `client/`, run `npm ci`, `npm test`, then `npm run build`. Run `npm run dev` for local development. Publish only `client/dist/pages/` to the existing dirt-to-keys Pages project. Test the three tracks, lesson photos, local progress after reload and estimator entry before publishing.
 
-Built by [Jacob Routzong](https://jacobroutzong.dev) — building in AI, e-commerce & real estate.
+The Pages client uses React, Vite and local browser storage. The curriculum is in `client/src/curriculum.ts` and `client/src/rehab.ts`. The My Path components in `client/src/MyPath.jsx` were recovered from the three-track Pages export. The original Muse Space SDK, server and Drizzle files at repository level are historical and are outside this browser build.

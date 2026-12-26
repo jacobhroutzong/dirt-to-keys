@@ -1,20 +1,31 @@
-// Typed RPC client. Types come straight from `server/src/actions.ts` — no
-// codegen. `createActionClient` returns a proxy that POSTs `{action, args}`
-// to `./actions` and returns the typed response.
-//
-// `import type { Actions }` is type-only by design: the client bundle never
-// pulls in any server runtime (bun:sqlite, file APIs, etc.). With
-// `verbatimModuleSyntax: true`, dropping `type` is a compile error.
+// The Pages client has always stored progress under this origin-local prefix.
+const prefix = "dirt-to-keys:";
 
-import type { Actions } from "../../server/src/actions";
-import { createActionClient } from "@hatch/space-sdk/client";
+function savedKeys() {
+  const keys: string[] = [];
+  for (let index = 0; index < localStorage.length; index++) {
+    const key = localStorage.key(index);
+    if (key?.startsWith(prefix)) keys.push(key);
+  }
+  return keys;
+}
 
-export const api = createActionClient<typeof Actions>();
-
-// Re-exported for convenience so client code can do
-//
-//     import { api, type ApiResponse } from "./api";
-//     type Article = ApiResponse<typeof api, "listArticles">["articles"][number];
-//
-// They are also available directly from "@hatch/space-sdk/client".
-export type { ApiRequest, ApiResponse } from "@hatch/space-sdk/client";
+export const api = {
+  async getState(_args: object) {
+    const items: Record<string, string> = {};
+    for (const key of savedKeys()) items[key.slice(prefix.length)] = localStorage.getItem(key) ?? "";
+    return { items };
+  },
+  async setItem({key, value}: {key: string; value: string}) {
+    localStorage.setItem(prefix + key, value);
+    return {ok: true};
+  },
+  async deleteItem({key}: {key: string}) {
+    localStorage.removeItem(prefix + key);
+    return {ok: true};
+  },
+  async resetAll(_args: object) {
+    savedKeys().forEach(key => localStorage.removeItem(key));
+    return {ok: true};
+  },
+};
