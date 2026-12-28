@@ -183,6 +183,11 @@ export function flags(p: Pack) {
   const active = lines
     .filter((l) => l.verdict === "repair" || l.verdict === "replace")
     .sort((a, b) => Number(b.module === p.id) - Number(a.module === p.id));
+  const pricing =
+    active.some((l) => interior.includes(l.module) && l.price !== undefined) ||
+    split.some((s) => s.id === "finishes" && s.entered !== undefined);
+  if (p.dryInOpen && (pricing || interior.includes(p.id) || p.id === "finishes"))
+    result.push("Dry-in is unchecked. Verify the envelope before interior work.");
   if (!entered && !active.length) return result;
   if (n.contingency === undefined) result.push("Confirm contingency. The worksheet defaults to 10%.");
   else if (n.contingency <= 0) result.push("No positive contingency in the worksheet.");
@@ -208,11 +213,6 @@ export function flags(p: Pack) {
       if (issue) result.push(issue);
     }
   }
-  const pricing =
-    active.some((l) => interior.includes(l.module) && l.price !== undefined) ||
-    split.some((s) => s.id === "finishes" && s.entered !== undefined);
-  if (p.dryInOpen && (pricing || interior.includes(p.id) || p.id === "finishes"))
-    result.push("Dry-in is unchecked. Verify the envelope before interior work.");
   return result;
 }
 

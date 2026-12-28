@@ -96,3 +96,8 @@ test("open pour gate, saved checklist and missed quiz determine priorities", () 
   assert.doesNotMatch(b.flags.join(" "), /Quantity takeoff/);
   assert.match(briefing(pack("new", "foundation", { "quiz-misses:foundation": "0" })).action, /retake/);
 });
+
+test("dry-in risk does not require an estimate", () => {
+  assert.match(summary("new", "finishes", {}), /Dry-in is unchecked/);
+  assert.doesNotMatch(summary("new", "finishes", {}), /sample|defaults to/);
+});
