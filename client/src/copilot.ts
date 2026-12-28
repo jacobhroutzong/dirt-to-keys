@@ -129,3 +129,34 @@ export function flags(p: Pack) {
     result.push("Dry-in is unchecked. Verify the envelope before interior work.");
   return result;
 }
+
+function terms(text:string) {
+  const stop = new Set("about after before being from have here into just that them then they this what when where which will with your should would could does need".split(" "));
+  return new Set((text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter(w => !stop.has(w)).map(w => w.replace(/s$/, "")));
+}
+function overlap(text:string, keywords:Set<string>) {
+  return [...terms(text)].filter(t => keywords.has(t)).length;
+}
+
+export function briefing(p:Pack, input = "") {
+  const query = terms(input);
+  const risks = terms([...p.mistakes, ...p.gates.filter(g=>!g.done).map(g=>g.label)].join(" "));
+  const weak = terms(p.weak.join(" "));
+  const closed = terms(p.gates.filter(g=>g.done).map(g=>g.label).join(" "));
+  const lessons = p.lessons.some(l=>!l.done) ? p.lessons.filter(l=>!l.done) : p.lessons;
+  const candidates = lessons.flatMap(l=>l.points.map(text=>({
+    lesson:l.id, title:l.title, text,
+    score: 12*overlap(text,query) + 5*overlap(text,weak) + overlap(text,risks) - 3*overlap(text,closed),
+  }))).sort((a,b)=>b.score-a.score);
+  const closest = p.lessons.map(l=>({id:l.id,title:l.title,
+    score:overlap([l.title,...l.points].join(" "),query)})).sort((a,b)=>b.score-a.score)[0]!;
+  // No free-form Q&A. A keyword match can locate reading, never verify an answer.
+  const unsupported = input.trim() && (!closest.score || /\?|^\s*(what|when|where|why|who|which|how|is|are|can|do|should|does|will|must|may)\b/i.test(input));
+  const gap = p.checklist.find(c=>!c.done);
+  const next = p.lessons.find(l=>!l.done);
+  const action = next ? `Open “${next.title}” and check its takeaways against your site.` :
+    p.gates.some(g=>!g.done) ? "Verify the first unchecked inspection gate with your inspector." :
+    gap ? `Review “${gap.label}” in the Playbook.` : "Record your fieldwork findings in the phase notes.";
+  return { candidates, flags:flags(p), action, closest:unsupported ? closest : null,
+    review: p.lessons.every(l=>l.done) };
+}

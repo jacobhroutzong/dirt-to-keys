@@ -44,3 +44,27 @@ test("split and worksheet defaults, price ranges only if provided",()=>{
   assert.equal(priceFlag({label:"x",price:1}),undefined);
   for(const price of [1,5]) assert.match(priceFlag({label:"x",price,range:[2,4]}),/outside/);
 });
+
+const {briefing}=await import("../src/copilot.ts");
+const {PHASES}=await import("../src/curriculum.ts");
+const {REHAB_PHASES}=await import("../src/rehab.ts");
+test("three linked, verbatim points for all lesson completion subsets across both tracks",()=>{
+  for(const phase of [...PHASES,...REHAB_PHASES]) {
+    for(let mask=0;mask<2**phase.lessons.length;mask++){
+      const items=Object.fromEntries(phase.lessons.map((l,i)=>["lesson:"+l.id,String((mask>>i)&1)]));
+      const p=pack(PHASES.includes(phase)?"new":"rehab",phase.id,items);
+      const b=briefing(p);
+      assert.equal(new Set(b.candidates.slice(0,3).map(c=>c.text)).size,3,phase.id);
+      for(const c of b.candidates){
+        assert.ok(phase.lessons.find(l=>l.id===c.lesson).takeaways.includes(c.text));
+        assert.ok(b.review||items["lesson:"+c.lesson]==="0");
+      }
+      assert.ok(b.action);
+    }
+  }
+});
+test("description ranks local evidence and unsupported questions point to reading",()=>{
+  const p=pack("new","foundation",{});
+  assert.match(briefing(p,"checking rebar").candidates[0].text,/Rebar/);
+  assert.equal(briefing(p,"Can I use lunar rebar?").closest.id,"foundation-concrete");
+});
