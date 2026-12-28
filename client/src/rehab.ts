@@ -1512,7 +1512,7 @@ export const REHAB_PHASES: Phase[] = [
 ];
 
 /** The 25 estimating components, for the Estimator worksheet. */
-export const REHAB_COMPONENTS: { id: string; n: number; label: string; unit: string; moduleId: string }[] = [
+export const REHAB_COMPONENTS: { id: string; n: number; label: string; unit: string; moduleId: string; range?: readonly [number, number] }[] = [
   { id: "roof", n: 1, label: "Roof", unit: "squares", moduleId: "r-roof" },
   { id: "gutters", n: 2, label: "Gutters, soffit & fascia", unit: "linear ft", moduleId: "r-roof" },
   { id: "siding", n: 3, label: "Siding", unit: "squares", moduleId: "r-exterior" },
