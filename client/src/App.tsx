@@ -20,6 +20,7 @@ TriangleAlert,
 Trophy,
 Wrench,
 } from "lucide-react";
+import { Copilot } from "./Copilot";
 import { api } from "./api";
 import { MyPath } from "./MyPath";
 import {
@@ -496,6 +497,8 @@ function PhaseDetail({
       <div className="px-4 min-[720px]:px-8">
         <p className="mt-5 max-w-3xl leading-relaxed">{phase.overview}</p>
 
+        <Copilot id={phase.id} track={phase.code.startsWith("RH") ? "rehab" : "new"} items={items} open={setExpanded} />
+
         {phase.estimate && (
           <section className="blueprint-grid mt-5 rounded-2xl p-5 text-white" aria-label="How to estimate this">
             <h2 className="font-display flex items-center gap-2 text-lg font-extrabold">
@@ -561,6 +564,8 @@ function PhaseDetail({
             return (
               <section
                 key={lesson.id}
+                id={`lesson-${lesson.id}`}
+                style={{ scrollMarginTop: "9rem" }}
                 className="overflow-hidden rounded-2xl bg-[var(--surface)] ring-1 ring-[var(--border)]"
               >
                 <button
@@ -632,12 +637,16 @@ function PhaseDetail({
               <ShieldCheck size={19} className="text-[var(--good)]" aria-hidden /> Inspection gates
             </h3>
             <ul className="mt-3 space-y-2 text-sm leading-relaxed">
-              {phase.inspection.map((g) => (
-                <li key={g} className="flex gap-2">
-                  <ClipboardCheck size={16} className="mt-0.5 shrink-0 text-[var(--dim)]" aria-hidden />
-                  {g}
-                </li>
-              ))}
+              {phase.inspection.map((g, i) => {
+                const key = `gate:${phase.id}:${i}`;
+                return <li key={g}>
+                  <label className="flex cursor-pointer gap-2 py-1">
+                    <input type="checkbox" className="mt-1 size-4 shrink-0" checked={items[key] === "1"}
+                      onChange={e => toggle(key, e.target.checked)} />
+                    {g}
+                  </label>
+                </li>;
+              })}
             </ul>
           </section>
           <section className="rounded-2xl bg-[var(--surface)] p-5 ring-1 ring-[var(--border)]">
@@ -751,6 +760,7 @@ function Quiz({ phase, items, set }: { phase: Phase; items: Items; set: (k: stri
 
   const submit = () => {
     setSubmitted(true);
+    set(`quiz-misses:${phase.id}`, phase.quiz.flatMap((q,i) => answers[i] === q.answer ? [] : [i]).join(","));
     set(`quiz-attempts:${phase.id}`, String(attempts + 1));
     if (!best || score > best.score) set(`quiz:${phase.id}`, `${score}/${phase.quiz.length}`);
   };
