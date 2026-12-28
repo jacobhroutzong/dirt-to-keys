@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { HardHat } from "lucide-react";
-import { briefing, copilotContext } from "./copilot";
+import { briefing, copilotContext } from "./copilotContext";
 
 const enabled = import.meta.env.VITE_GC_COPILOT === "1";
 type Ranking = { order:number[]; visible:boolean };

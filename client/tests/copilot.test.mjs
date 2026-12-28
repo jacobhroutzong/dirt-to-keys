@@ -9,7 +9,7 @@ registerHooks({
     return next(["./curriculum","./rehab"].includes(specifier) ? specifier+".ts" : specifier,context);
   }
 });
-const {copilotContext: pack, flags, priceFlag} = await import("../src/copilot.ts");
+const {copilotContext: pack, flags, priceFlag} = await import("../src/copilotContext.ts");
 const summary = (...args) => flags(pack(...args)).join(" ");
 test("empty phase, gate progress and target state",()=>{
   const blank = summary("new","land",{});
@@ -45,7 +45,7 @@ test("split and worksheet defaults, price ranges only if provided",()=>{
   for(const price of [1,5]) assert.match(priceFlag({label:"x",price,range:[2,4]}),/outside/);
 });
 
-const {briefing}=await import("../src/copilot.ts");
+const {briefing}=await import("../src/copilotContext.ts");
 const {PHASES}=await import("../src/curriculum.ts");
 const {REHAB_PHASES}=await import("../src/rehab.ts");
 test("three linked, verbatim points for all lesson completion subsets across both tracks",()=>{
@@ -67,4 +67,13 @@ test("description ranks local evidence and unsupported questions point to readin
   const p=pack("new","foundation",{});
   assert.match(briefing(p,"checking rebar").candidates[0].text,/Rebar/);
   assert.equal(briefing(p,"Can I use lunar rebar?").closest.id,"foundation-concrete");
+});
+test("open pour gate, saved checklist and missed quiz determine priorities",()=>{
+  const p=pack("new","foundation",{"gc:estimating:takeoff":"1"});
+  assert.ok(p.checklist[0].done);
+  const b=briefing(p,"before pouring");
+  assert.ok(b.candidates.slice(0,3).some(c=>c.text.includes("Rebar")));
+  assert.match(b.action,/inspector/);
+  assert.doesNotMatch(b.flags.join(" "),/Quantity takeoff/);
+  assert.match(briefing(pack("new","foundation",{"quiz-misses:foundation":"0"})).action,/retake/);
 });
