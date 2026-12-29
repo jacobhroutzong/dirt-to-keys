@@ -73,6 +73,7 @@ export async function onRequestPost({ request, env }) {
         provider: "OpenAI",
         at: Date.now(),
         tokens: valid(t) ? t : priced ? i + o : 0,
+        ...(priced && (!valid(t) || t === i + o) ? { inputTokens: i, outputTokens: o } : {}),
         nano: priced ? 100 * i + 500 * o : null,
       });
       if (!recorded) throw Error("Meter unavailable");

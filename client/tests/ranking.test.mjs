@@ -36,6 +36,7 @@ test("ranking requires funding configuration and meter, validates indexes and me
   assert.equal(mock.mock.callCount(), 0);
   assert.deepEqual(await (await run(env)).json(), { order: [2, 1, 0], visible: false });
   assert.equal(reports[0].nano, 20000);
+  assert.deepEqual([reports[0].inputTokens, reports[0].outputTokens], [100, 20]);
   assert.equal(reports[0].app, "dirt-to-keys");
   assert.ok(!JSON.stringify(reports).includes("private"));
   for (const order of [
