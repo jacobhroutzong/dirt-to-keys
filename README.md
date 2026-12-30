@@ -1,8 +1,8 @@
-# Dirt → Keys
+# Build
 
 **Learn to build a house from the ground up — and learn to rehab one, part by part.**
 
-Dirt → Keys is an A–Z house-building and rehab school built around one goal: understand every phase well enough to do it yourself, or subcontract it knowingly. It pairs with a long-term path from BRRRR flipping to general contracting. A switcher at the top moves between the two tracks.
+Build is an A–Z house-building and rehab school built around one goal: understand every phase well enough to do it yourself, or subcontract it knowingly. It pairs with a long-term path from BRRRR flipping to general contracting. A switcher at the top moves between the two tracks.
 
 ## Track 1 — New construction (12 phases, in true construction order)
 
@@ -58,5 +58,5 @@ Every construction phase and rehab module has a local briefing. Open a phase, op
 
 1. The default build needs no secrets or backend. For optional ranking first apply Relay's `copilot-limit.sql` to the existing dashboard D1 database, deploy its updated owner Worker and refresh its portfolio report.
 2. In Cloudflare Pages use the `client` project root so deployment includes `functions/api/copilot.js` alongside the `dist/pages` output. Bind `RELAY_METER` to service `relay-owner-control`, named entrypoint `Meter`. Configure `OPENAI_API_KEY` only as a runtime secret, never a Vite variable. Set build variable `VITE_GC_COPILOT=1` and rebuild to expose opt-in ranking and photos. Static uploads alone cannot run the function. Use a private project with appropriate spending controls. The origin check is not authentication.
-3. The function requests only three distinct source indexes and a photo relevance boolean from `gpt-6-luna`. No generated prose reaches the panel. Numbers, flags and the single action remain local. Relay reserves up to 30 attempts per UTC day across the whole app. No retries or larger-model escalation. Ledger records metadata and estimated list cost, with missing usage unpriced. Complimentary funding is not assumed. Review **Dirt → Keys / GC Copilot** in Relay after a successful opt-in request.
+3. The function requests only three distinct source indexes and a photo relevance boolean from `gpt-6-luna`. No generated prose reaches the panel. Numbers, flags and the single action remain local. Relay reserves up to 30 attempts per UTC day across the whole app. No retries or larger-model escalation. Ledger records metadata and estimated list cost, with missing usage unpriced. Complimentary funding is not assumed. Review **Build / GC Copilot** in Relay after a successful opt-in request.
 4. Remove the runtime key to stop inference. Unset the build flag and rebuild to hide the opt-in UI. Missing bindings, failed reservations, malformed output, network errors and rejected reports all leave the local briefing available.

@@ -168,7 +168,7 @@ export function App() {
         </div>
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
           <div className="font-mono2 text-sm font-semibold tracking-widest">
-            DIRT <span className="text-[var(--accent)]">→</span> KEYS
+            <img src="/icons/icon.svg" width="28" height="28" alt="" className="inline-block rounded-md" /> Build
             <span className="ml-2 hidden text-xs font-medium tracking-normal text-sky-300 min-[560px]:inline">
               {track === "rehab" ? "rehab track" : track === "path" ? "personal guide" : "new-build track"}
             </span>
